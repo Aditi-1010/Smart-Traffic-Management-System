@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Sentry — AI-Powered Intelligent Traffic Monitoring & Vehicle Detection System
 
 Real-time vehicle detection, tracking, speed estimation, violation
@@ -179,3 +180,7 @@ camera/video after `pip install -r requirements.txt` in your own environment.
 8. ✅ Multi-camera, ROI/polygon zones, heatmaps
 9. ✅ Performance — CUDA/ONNX/TensorRT export scripts, tuning guide
 10. ✅ Testing, CI/CD, deployment docs, architecture diagram
+=======
+# Smart-Traffic-Management-System
+AI-based traffic management using computer vision
+>>>>>>> 94970c1e56e18c3e3b403858e6bffe4a3aab2c01
