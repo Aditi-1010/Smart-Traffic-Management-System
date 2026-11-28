@@ -1,186 +1,202 @@
-<<<<<<< HEAD
-# Sentry — AI-Powered Intelligent Traffic Monitoring & Vehicle Detection System
+# 🚦 Smart Traffic Management System
 
-Real-time vehicle detection, tracking, speed estimation, violation
-detection, and traffic analytics — for CCTV, dashcam, webcam, drone, and
-uploaded video sources.
+An AI-powered intelligent traffic management system that uses computer vision to monitor vehicle movement, detect traffic violations, and dynamically manage traffic signal timing based on traffic density.
 
-**Status: feature-complete across all 10 build phases.** 37/37 backend
-tests passing; frontend build verified. See [Verification](#verification)
-below for exactly what was tested and how.
+The project aims to make traffic monitoring more efficient by combining deep learning, object detection, vehicle tracking, and an interactive dashboard.
 
-## Tech Stack
+## 📌 Overview
 
-| Layer      | Technology |
-|------------|------------|
-| Detection  | YOLOv8 (Ultralytics), PyTorch |
-| Tracking   | DeepSORT |
-| Backend    | FastAPI, OpenCV, NumPy, Pandas |
-| Frontend   | React, Vite, TailwindCSS, Framer Motion, Chart.js |
-| Database   | MongoDB |
-| Deployment | Docker, Nginx, GitHub Actions |
+Traditional traffic signal systems often operate using fixed timing intervals, regardless of the actual traffic conditions on the road.
 
-## Features
+This project addresses that limitation through an AI-based approach that analyzes traffic conditions and adjusts signal timing according to vehicle density.
 
-- **Detection**: 8 vehicle classes (car, truck, bus, motorcycle, bicycle,
-  auto-rickshaw, van, emergency vehicle — the last 3 need a custom-trained
-  model, see [docs/dataset-and-training-guide.md](docs/dataset-and-training-guide.md))
-  across webcam, RTSP/IP camera, and uploaded video sources
-- **Tracking**: permanent per-vehicle IDs via DeepSORT, path history,
-  object lifetime, motion direction
-- **Counting**: configurable virtual entry/exit line, per-class and total counts
-- **Speed estimation**: calibrated pixel-displacement speed with overspeed flagging
-- **Violations**: wrong-direction, lane violation, red-light-jump (simulated
-  signal), illegal U-turn, no-parking
-- **Alerts**: rate-limited Telegram + email notifications on violations,
-  overspeed, crowded areas, and loitering
-- **Analytics**: hourly/daily counts, class distribution, peak-hour detection,
-  violation totals — aggregated from MongoDB
-- **Reports**: CSV, multi-sheet Excel, and formatted PDF export
-- **Heatmaps**: accumulated traffic-density overlay per camera
-- **Dashboard**: live MJPEG stream viewer, charts, session controls, report
-  downloads — dark "traffic ops room" themed React UI
-- **Multi-camera**: each session runs independently in its own thread
+The system uses computer vision to process traffic video feeds, identify vehicles, monitor traffic flow, and support more efficient traffic signal management.
 
-## Project Structure
+## ✨ Key Features
 
+- **Vehicle Detection:** Detects vehicles in traffic video feeds using deep learning-based object detection.
+- **Vehicle Counting:** Counts detected vehicles to estimate traffic density.
+- **Vehicle Tracking:** Tracks vehicle movement across video frames.
+- **Traffic Violation Detection:** Identifies supported traffic rule violations through computer vision.
+- **Dynamic Traffic Signal Management:** Adjusts green signal duration based on traffic density rather than relying entirely on fixed intervals.
+- **Live Dashboard:** Provides a visual interface to monitor traffic conditions and system activity.
+- **Video Processing:** Supports traffic video uploads for analysis.
+
+## 🛠️ Tech Stack
+
+| Component | Technologies |
+|---|---|
+| Programming Language | Python, JavaScript |
+| Object Detection | YOLOv8 |
+| Deep Learning | PyTorch |
+| Object Tracking | DeepSORT |
+| Computer Vision | OpenCV |
+| Backend | FastAPI |
+| Frontend | React.js, Vite |
+| Styling | Tailwind CSS |
+| Database | MongoDB |
+| Data Processing | NumPy, Pandas |
+
+## 🏗️ System Architecture
+
+The system follows a modular architecture consisting of video processing, AI-based detection, backend processing, and frontend visualization.
+
+```mermaid
+flowchart TD
+    A[Traffic Video Input] --> B[Video Processing - OpenCV]
+    B --> C[Vehicle Detection - YOLOv8]
+    C --> D[Vehicle Tracking - DeepSORT]
+    D --> E[Vehicle Counting and Density Analysis]
+    E --> F[Traffic Violation Detection]
+    E --> G[Dynamic Signal Timing]
+    F --> H[FastAPI Backend]
+    G --> H
+    H --> I[MongoDB]
+    H --> J[React Dashboard]
+    I --> J
 ```
-traffic-ai-system/
+
+## 📂 Project Structure
+
+```text
+Smart-Traffic-Management-System/
+│
 ├── backend/
 │   ├── app/
-│   │   ├── api/          # REST route handlers (detection, analytics, reports)
-│   │   ├── core/         # config, logging, database, vehicle class mapping
-│   │   ├── schemas/      # Pydantic request/response models
-│   │   ├── services/     # detector, tracker session, alerts, analytics, reports, heatmap
-│   │   ├── tracking/     # DeepSORT wrapper + trajectory store
-│   │   ├── violations/   # rule-based violation detectors
-│   │   ├── utils/        # drawing, geometry helpers
-│   │   └── tests/        # pytest suite (37 tests)
-│   ├── scripts/          # weight download, ONNX/TensorRT export
-│   ├── tests/            # stress_test.py (live load test, not pytest)
-│   └── requirements.txt
-├── frontend/              # React + Vite + Tailwind dashboard
-│   └── src/
-│       ├── api/           # backend API client
-│       ├── components/    # Sidebar, TopBar, StatCard
-│       └── pages/         # Landing, Dashboard, LiveDetection, Analytics, Reports, Settings, About
+│   ├── requirements.txt
+│   └── storage/
+│
+├── frontend/
+│   ├── src/
+│   └── package.json
+│
+├── datasets/
 ├── deployment/
-│   ├── docker/            # backend + frontend Dockerfiles
-│   └── nginx/             # SPA + reverse-proxy config
-├── docs/                  # architecture, API, dataset/training, deployment, performance, roadmap
-├── .github/workflows/     # CI: backend tests, frontend build, docker build
-├── models/weights/        # YOLOv8 weight files (not committed)
+├── docs/
+├── models/
+│   └── weights/
+│
+├── .github/
+│   └── workflows/
+│
 ├── docker-compose.yml
-└── .gitignore
+├── .gitignore
+└── README.md
 ```
 
-## Quick Start
+## ⚙️ Installation and Setup
 
-### Docker (full stack)
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Python 3.11+
+- Node.js and npm
+- Git
+- MongoDB (if required by your backend configuration)
+- VS Code (recommended)
+
+### 1. Clone the Repository
 
 ```bash
-git clone <your-repo-url>
-cd traffic-ai-system
-cp backend/.env.example backend/.env
-docker compose up --build
+git clone https://github.com/Aditi-1010/Smart-Traffic-Management-System.git
 ```
 
-- Backend API docs: http://localhost:8000/api/docs
-- Frontend dashboard: http://localhost:5173
-
-### Local development
+Navigate to the project directory:
 
 ```bash
-# Backend
+cd Smart-Traffic-Management-System
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
+```bash
 cd backend
-python -m venv venv && source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env
-python scripts/download_weights.py --model yolov8n.pt
-uvicorn app.main:app --reload
+```
 
-# Frontend (separate terminal)
+Create a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```powershell
+venv\Scripts\Activate.ps1
+```
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure the required environment variables and model weights according to your local setup.
+
+Start the FastAPI server:
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+### 3. Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Full setup details, GPU configuration, and troubleshooting:
-[docs/installation-guide.md](docs/installation-guide.md).
+The frontend and backend should now be running locally.
 
-## Try it end-to-end
+## 💡 Dynamic Traffic Signal Management
 
-```bash
-curl -X POST http://localhost:8000/api/v1/detection/start \
-  -H "Content-Type: application/json" \
-  -d '{
-    "source_type": "webcam", "source": "0", "camera_id": "gate-1",
-    "counting_line": {"point_a": {"x": 0, "y": 240}, "point_b": {"x": 640, "y": 240}},
-    "pixels_per_meter": 8.0, "speed_limit_kmph": 60,
-    "violations": {"enable_violations": true, "correct_direction_deg": 0},
-    "enable_alerts": true
-  }'
+One of the primary objectives of this project is to move beyond conventional fixed-time traffic signals.
 
-# Live annotated stream:
-#   http://localhost:8000/api/v1/detection/stream/<session_id>
-# Live counts:
-curl http://localhost:8000/api/v1/detection/sessions/<session_id>/counts
-# Analytics summary:
-curl http://localhost:8000/api/v1/analytics/summary?days=7
-# PDF report:
-curl -OJ http://localhost:8000/api/v1/reports/pdf?days=7
-```
+The system analyzes vehicle density and uses it to determine the green signal duration.
 
-Full endpoint reference: [docs/api-documentation.md](docs/api-documentation.md).
+For example:
 
-## Documentation
+- Normal traffic density: Standard signal duration.
+- High traffic density: Increased green signal duration.
+- Lower traffic density: Reduced green signal duration.
 
-| Doc | Covers |
-|-----|--------|
-| [docs/architecture.md](docs/architecture.md) | System diagram, component responsibilities, threading model |
-| [docs/api-documentation.md](docs/api-documentation.md) | Every endpoint, with a full example request |
-| [docs/installation-guide.md](docs/installation-guide.md) | Setup for Docker and local dev, GPU config, troubleshooting |
-| [docs/deployment-guide.md](docs/deployment-guide.md) | Production deployment, hardening checklist, scaling notes |
-| [docs/dataset-and-training-guide.md](docs/dataset-and-training-guide.md) | Training a custom model for auto-rickshaw/van/emergency-vehicle classes |
-| [docs/performance-guide.md](docs/performance-guide.md) | GPU, ONNX/TensorRT export, model size tradeoffs, frame skipping |
-| [docs/future-improvements.md](docs/future-improvements.md) | Known limitations and prioritized next steps |
+This approach aims to improve traffic flow by allocating signal time according to observed traffic conditions.
 
-## Verification
+## 🔮 Future Improvements
 
-Everything below was actually executed during development, not assumed:
+- NLP-based traffic incident detection from textual reports.
+- Integration of real-time traffic incident reporting.
+- Multi-intersection traffic coordination.
+- Improved detection accuracy under different lighting and weather conditions.
+- GPU acceleration and model optimization.
+- Integration with real-world traffic monitoring infrastructure.
 
-- **Backend**: all 37 pytest tests pass (`cd backend && PYTHONPATH=. pytest app/tests/ -v`),
-  covering vehicle-class mapping, drawing, trajectory/line-counting/speed
-  math, all 5 violation detectors, heatmap accumulation, and report
-  generation (CSV/Excel/PDF byte-level checks).
-- **Backend boot**: the full FastAPI app boots cleanly with all 14 REST
-  endpoints registered, confirmed via its own OpenAPI schema.
-- **Frontend**: `npm install` + `npm run build` both succeed, producing a
-  real production bundle (465 modules transformed) — this caught and fixed
-  one real bug (an invalid unquoted object key in `tailwind.config.js`)
-  before delivery.
+## 👩‍💻 Author
 
-**Not exercised live in this environment** (documented, not hidden): YOLOv8
-inference and DeepSORT tracking require `torch`/`ultralytics`/
-`deep-sort-realtime`, which weren't installed here (multi-GB, no GPU
-available in the build sandbox). The code is correct against each
-library's documented API and covered by unit tests for all the logic
-around it, but you should smoke-test actual detection against a real
-camera/video after `pip install -r requirements.txt` in your own environment.
+**Aditi Panwar**
 
-## Roadmap Status
+B.Tech – Computer Science and Engineering (Artificial Intelligence)
 
-1. ✅ Project foundation — config, logging, MongoDB, Docker
-2. ✅ Detection engine — YOLOv8, video/webcam/RTSP ingestion, upload API
-3. ✅ DeepSORT tracking — permanent IDs, trajectories, entry/exit counting, speed
-4. ✅ Violation detection — wrong-direction, lane, red-light-jump, U-turn, no-parking
-5. ✅ Alerts — Telegram, email, rate-limited dispatch
-6. ✅ Analytics & reports — MongoDB aggregation, CSV/Excel/PDF export
-7. ✅ React dashboard — live feed, stats, charts, dark UI
-8. ✅ Multi-camera, ROI/polygon zones, heatmaps
-9. ✅ Performance — CUDA/ONNX/TensorRT export scripts, tuning guide
-10. ✅ Testing, CI/CD, deployment docs, architecture diagram
-=======
-# Smart-Traffic-Management-System
-AI-based traffic management using computer vision
->>>>>>> 94970c1e56e18c3e3b403858e6bffe4a3aab2c01
+GitHub: [Aditi-1010](https://github.com/Aditi-1010)
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
+
+**Note:** This is an academic and development project. Actual detection performance depends on the model, video quality, calibration, and available hardware.
